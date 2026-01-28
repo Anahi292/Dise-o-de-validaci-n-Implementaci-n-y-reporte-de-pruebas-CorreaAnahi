@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Task.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">task-manager</a> &gt; <a href="index.source.html" class="el_package">com.taskmanager.model</a> &gt; <span class="el_source">Task.java</span></div><h1>Task.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.taskmanager.model;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+public class Task {
+    private int id;
+    private String title;
+    private String description;
+    private Priority priority;
+    private boolean completed;
+    private LocalDateTime createdAt;
+    private LocalDateTime completedAt;
+
+<span class="fc" id="L19">    public Task(int id, String title, String description, Priority priority) {</span>
+<span class="fc bfc" id="L20" title="All 4 branches covered.">        if (title == null || title.trim().isEmpty()) {</span>
+<span class="fc" id="L21">            throw new IllegalArgumentException(&quot;El título no puede estar vacío&quot;);</span>
+        }
+<span class="fc" id="L23">        this.id = id;</span>
+<span class="fc" id="L24">        this.title = title;</span>
+<span class="fc" id="L25">        this.description = description;</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        this.priority = priority != null ? priority : Priority.MEDIUM;</span>
+<span class="fc" id="L27">        this.completed = false;</span>
+<span class="fc" id="L28">        this.createdAt = LocalDateTime.now();</span>
+<span class="fc" id="L29">    }</span>
+
+    public Task(int id, String title) {
+<span class="fc" id="L32">        this(id, title, &quot;&quot;, Priority.MEDIUM);</span>
+<span class="fc" id="L33">    }</span>
+
+    // Getters
+<span class="fc" id="L36">    public int getId() { return id; }</span>
+<span class="fc" id="L37">    public String getTitle() { return title; }</span>
+<span class="nc" id="L38">    public String getDescription() { return description; }</span>
+<span class="fc" id="L39">    public Priority getPriority() { return priority; }</span>
+<span class="fc" id="L40">    public boolean isCompleted() { return completed; }</span>
+<span class="nc" id="L41">    public LocalDateTime getCreatedAt() { return createdAt; }</span>
+<span class="fc" id="L42">    public LocalDateTime getCompletedAt() { return completedAt; }</span>
+
+    // Setters
+    public void setTitle(String title) {
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">        if (title == null || title.trim().isEmpty()) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;El título no puede estar vacío&quot;);</span>
+        }
+<span class="fc" id="L49">        this.title = title;</span>
+<span class="fc" id="L50">    }</span>
+
+    public void setDescription(String description) {
+<span class="fc" id="L53">        this.description = description;</span>
+<span class="fc" id="L54">    }</span>
+
+    public void setPriority(Priority priority) {
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        this.priority = priority != null ? priority : Priority.MEDIUM;</span>
+<span class="fc" id="L58">    }</span>
+
+    public void markAsCompleted() {
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (!this.completed) {</span>
+<span class="fc" id="L62">            this.completed = true;</span>
+<span class="fc" id="L63">            this.completedAt = LocalDateTime.now();</span>
+        }
+<span class="fc" id="L65">    }</span>
+
+    public void markAsPending() {
+<span class="fc" id="L68">        this.completed = false;</span>
+<span class="fc" id="L69">        this.completedAt = null;</span>
+<span class="fc" id="L70">    }</span>
+
+    public long getDaysSinceCreation() {
+<span class="nc" id="L73">        return java.time.temporal.ChronoUnit.DAYS.between(</span>
+<span class="nc" id="L74">            createdAt.toLocalDate(), </span>
+<span class="nc" id="L75">            LocalDateTime.now().toLocalDate()</span>
+        );
+    }
+
+    @Override
+    public boolean equals(Object o) {
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">        if (o == null || getClass() != o.getClass()) return false;</span>
+<span class="fc" id="L83">        Task task = (Task) o;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        return id == task.id;</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L89">        return Objects.hash(id);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L94">        return String.format(&quot;[%s] %s - %s&quot;, </span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">            completed ? &quot;✓&quot; : &quot; &quot;, </span>
+            title, 
+            priority
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

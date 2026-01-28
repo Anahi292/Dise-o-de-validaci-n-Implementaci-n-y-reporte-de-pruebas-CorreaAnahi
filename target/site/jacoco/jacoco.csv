@@ -1,0 +1,8 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+task-manager,com.taskmanager.service,TaskService,11,222,6,12,4,51,6,24,0,21
+task-manager,com.taskmanager.model,Priority,31,39,4,0,6,8,5,2,3,2
+task-manager,com.taskmanager.model,Task,54,122,9,15,8,36,13,17,5,13
+task-manager,com.taskmanager.ui,TaskManagerUI,862,0,22,0,185,0,31,0,20,0
+task-manager,com.taskmanager.ui,TaskManagerUI.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+task-manager,com.taskmanager.ui,TaskManagerUI.new MouseAdapter() {...},32,0,4,0,7,0,4,0,2,0
+task-manager,com.mycompany.taskmanager,TaskManager,14,0,0,0,6,0,3,0,3,0

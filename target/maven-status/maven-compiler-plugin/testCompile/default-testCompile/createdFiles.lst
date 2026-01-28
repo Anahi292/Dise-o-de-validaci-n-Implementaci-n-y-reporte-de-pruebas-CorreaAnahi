@@ -1,0 +1,3 @@
+TestPackages.class
+com\taskmanager\service\TaskServiceTest.class
+com\taskmanager\model\TaskTest.class

@@ -1,0 +1,7 @@
+com\taskmanager\model\Priority.class
+com\taskmanager\ui\TaskManagerUI.class
+com\taskmanager\ui\TaskManagerUI$1.class
+com\taskmanager\service\TaskService.class
+com\mycompany\taskmanager\TaskManager.class
+com\taskmanager\model\Task.class
+com\taskmanager\ui\TaskManagerUI$2.class

@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskManagerUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">task-manager</a> &gt; <a href="index.source.html" class="el_package">com.taskmanager.ui</a> &gt; <span class="el_source">TaskManagerUI.java</span></div><h1>TaskManagerUI.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.taskmanager.ui;
+
+import com.taskmanager.model.Priority;
+import com.taskmanager.model.Task;
+import com.taskmanager.service.TaskService;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
+public class TaskManagerUI extends JFrame {
+    private final TaskService taskService;
+    private JTable taskTable;
+    private DefaultTableModel tableModel;
+    private JLabel statsLabel;
+
+<span class="nc" id="L22">    public TaskManagerUI() {</span>
+<span class="nc" id="L23">        this.taskService = new TaskService();</span>
+<span class="nc" id="L24">        initializeUI();</span>
+<span class="nc" id="L25">        updateStatistics();</span>
+<span class="nc" id="L26">    }</span>
+
+    private void initializeUI() {
+<span class="nc" id="L29">        setTitle(&quot;Task Manager - Sistema de Gestión de Tareas&quot;);</span>
+<span class="nc" id="L30">        setSize(900, 600);</span>
+<span class="nc" id="L31">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L32">        setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L34">        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L35">        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+
+        // Header
+<span class="nc" id="L38">        JPanel headerPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L39">        JLabel titleLabel = new JLabel(&quot;📋 Gestor de Tareas&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L40">        titleLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L41">        headerPanel.add(titleLabel, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L43">        statsLabel = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L44">        statsLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L45">        headerPanel.add(statsLabel, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L47">        mainPanel.add(headerPanel, BorderLayout.NORTH);</span>
+
+        // Tabla
+<span class="nc" id="L50">        String[] columnNames = {&quot;ID&quot;, &quot;Título&quot;, &quot;Descripción&quot;, &quot;Prioridad&quot;, &quot;Estado&quot;};</span>
+<span class="nc" id="L51">        tableModel = new DefaultTableModel(columnNames, 0) {</span>
+            @Override
+            public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L54">                return false;</span>
+            }
+        };
+<span class="nc" id="L57">        taskTable = new JTable(tableModel);</span>
+<span class="nc" id="L58">        taskTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="nc" id="L59">        taskTable.setRowHeight(25);</span>
+
+<span class="nc" id="L61">        taskTable.addMouseListener(new MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(MouseEvent e) {
+<span class="nc bnc" id="L64" title="All 2 branches missed.">                if (e.getClickCount() == 2) {</span>
+<span class="nc" id="L65">                    int row = taskTable.getSelectedRow();</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">                    if (row != -1) {</span>
+<span class="nc" id="L67">                        int id = (int) tableModel.getValueAt(row, 0);</span>
+<span class="nc" id="L68">                        toggleTaskCompletion(id);</span>
+                    }
+                }
+<span class="nc" id="L71">            }</span>
+        });
+
+<span class="nc" id="L74">        JScrollPane scrollPane = new JScrollPane(taskTable);</span>
+<span class="nc" id="L75">        mainPanel.add(scrollPane, BorderLayout.CENTER);</span>
+
+        // Botones
+<span class="nc" id="L78">        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));</span>
+        
+<span class="nc" id="L80">        JButton addButton = new JButton(&quot;➕ Nueva Tarea&quot;);</span>
+<span class="nc" id="L81">        addButton.addActionListener(e -&gt; showAddTaskDialog());</span>
+        
+<span class="nc" id="L83">        JButton editButton = new JButton(&quot;✏️ Editar&quot;);</span>
+<span class="nc" id="L84">        editButton.addActionListener(e -&gt; showEditTaskDialog());</span>
+        
+<span class="nc" id="L86">        JButton deleteButton = new JButton(&quot;🗑️ Eliminar&quot;);</span>
+<span class="nc" id="L87">        deleteButton.addActionListener(e -&gt; deleteSelectedTask());</span>
+        
+<span class="nc" id="L89">        JButton completeButton = new JButton(&quot;✓ Completar&quot;);</span>
+<span class="nc" id="L90">        completeButton.addActionListener(e -&gt; completeSelectedTask());</span>
+        
+<span class="nc" id="L92">        JButton refreshButton = new JButton(&quot;🔄 Actualizar&quot;);</span>
+<span class="nc" id="L93">        refreshButton.addActionListener(e -&gt; refreshTaskList());</span>
+
+<span class="nc" id="L95">        buttonPanel.add(addButton);</span>
+<span class="nc" id="L96">        buttonPanel.add(editButton);</span>
+<span class="nc" id="L97">        buttonPanel.add(completeButton);</span>
+<span class="nc" id="L98">        buttonPanel.add(deleteButton);</span>
+<span class="nc" id="L99">        buttonPanel.add(refreshButton);</span>
+
+<span class="nc" id="L101">        mainPanel.add(buttonPanel, BorderLayout.SOUTH);</span>
+<span class="nc" id="L102">        add(mainPanel);</span>
+<span class="nc" id="L103">    }</span>
+
+    private void showAddTaskDialog() {
+<span class="nc" id="L106">        JDialog dialog = new JDialog(this, &quot;Nueva Tarea&quot;, true);</span>
+<span class="nc" id="L107">        dialog.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L108">        GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L109">        gbc.insets = new Insets(5, 5, 5, 5);</span>
+<span class="nc" id="L110">        gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+
+<span class="nc" id="L112">        gbc.gridx = 0; gbc.gridy = 0;</span>
+<span class="nc" id="L113">        dialog.add(new JLabel(&quot;Título:&quot;), gbc);</span>
+<span class="nc" id="L114">        gbc.gridx = 1;</span>
+<span class="nc" id="L115">        JTextField titleField = new JTextField(20);</span>
+<span class="nc" id="L116">        dialog.add(titleField, gbc);</span>
+
+<span class="nc" id="L118">        gbc.gridx = 0; gbc.gridy = 1;</span>
+<span class="nc" id="L119">        dialog.add(new JLabel(&quot;Descripción:&quot;), gbc);</span>
+<span class="nc" id="L120">        gbc.gridx = 1;</span>
+<span class="nc" id="L121">        JTextField descField = new JTextField(20);</span>
+<span class="nc" id="L122">        dialog.add(descField, gbc);</span>
+
+<span class="nc" id="L124">        gbc.gridx = 0; gbc.gridy = 2;</span>
+<span class="nc" id="L125">        dialog.add(new JLabel(&quot;Prioridad:&quot;), gbc);</span>
+<span class="nc" id="L126">        gbc.gridx = 1;</span>
+<span class="nc" id="L127">        JComboBox&lt;Priority&gt; priorityCombo = new JComboBox&lt;&gt;(Priority.values());</span>
+<span class="nc" id="L128">        priorityCombo.setSelectedItem(Priority.MEDIUM);</span>
+<span class="nc" id="L129">        dialog.add(priorityCombo, gbc);</span>
+
+<span class="nc" id="L131">        JPanel btnPanel = new JPanel();</span>
+<span class="nc" id="L132">        JButton saveBtn = new JButton(&quot;Guardar&quot;);</span>
+<span class="nc" id="L133">        JButton cancelBtn = new JButton(&quot;Cancelar&quot;);</span>
+
+<span class="nc" id="L135">        saveBtn.addActionListener(e -&gt; {</span>
+<span class="nc" id="L136">            String title = titleField.getText().trim();</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (!title.isEmpty()) {</span>
+<span class="nc" id="L138">                taskService.createTask(</span>
+                    title,
+<span class="nc" id="L140">                    descField.getText().trim(),</span>
+<span class="nc" id="L141">                    (Priority) priorityCombo.getSelectedItem()</span>
+                );
+<span class="nc" id="L143">                refreshTaskList();</span>
+<span class="nc" id="L144">                dialog.dispose();</span>
+            } else {
+<span class="nc" id="L146">                JOptionPane.showMessageDialog(dialog, &quot;El título es obligatorio&quot;);</span>
+            }
+<span class="nc" id="L148">        });</span>
+
+<span class="nc" id="L150">        cancelBtn.addActionListener(e -&gt; dialog.dispose());</span>
+
+<span class="nc" id="L152">        btnPanel.add(saveBtn);</span>
+<span class="nc" id="L153">        btnPanel.add(cancelBtn);</span>
+
+<span class="nc" id="L155">        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;</span>
+<span class="nc" id="L156">        dialog.add(btnPanel, gbc);</span>
+
+<span class="nc" id="L158">        dialog.pack();</span>
+<span class="nc" id="L159">        dialog.setLocationRelativeTo(this);</span>
+<span class="nc" id="L160">        dialog.setVisible(true);</span>
+<span class="nc" id="L161">    }</span>
+
+    private void showEditTaskDialog() {
+<span class="nc" id="L164">        int row = taskTable.getSelectedRow();</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (row == -1) {</span>
+<span class="nc" id="L166">            JOptionPane.showMessageDialog(this, &quot;Seleccione una tarea para editar&quot;);</span>
+<span class="nc" id="L167">            return;</span>
+        }
+
+<span class="nc" id="L170">        int id = (int) tableModel.getValueAt(row, 0);</span>
+<span class="nc" id="L171">        Task task = taskService.getTaskById(id).orElse(null);</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (task == null) return;</span>
+
+<span class="nc" id="L174">        JDialog dialog = new JDialog(this, &quot;Editar Tarea&quot;, true);</span>
+<span class="nc" id="L175">        dialog.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L176">        GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L177">        gbc.insets = new Insets(5, 5, 5, 5);</span>
+<span class="nc" id="L178">        gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+
+<span class="nc" id="L180">        gbc.gridx = 0; gbc.gridy = 0;</span>
+<span class="nc" id="L181">        dialog.add(new JLabel(&quot;Título:&quot;), gbc);</span>
+<span class="nc" id="L182">        gbc.gridx = 1;</span>
+<span class="nc" id="L183">        JTextField titleField = new JTextField(task.getTitle(), 20);</span>
+<span class="nc" id="L184">        dialog.add(titleField, gbc);</span>
+
+<span class="nc" id="L186">        gbc.gridx = 0; gbc.gridy = 1;</span>
+<span class="nc" id="L187">        dialog.add(new JLabel(&quot;Descripción:&quot;), gbc);</span>
+<span class="nc" id="L188">        gbc.gridx = 1;</span>
+<span class="nc" id="L189">        JTextField descField = new JTextField(task.getDescription(), 20);</span>
+<span class="nc" id="L190">        dialog.add(descField, gbc);</span>
+
+<span class="nc" id="L192">        gbc.gridx = 0; gbc.gridy = 2;</span>
+<span class="nc" id="L193">        dialog.add(new JLabel(&quot;Prioridad:&quot;), gbc);</span>
+<span class="nc" id="L194">        gbc.gridx = 1;</span>
+<span class="nc" id="L195">        JComboBox&lt;Priority&gt; priorityCombo = new JComboBox&lt;&gt;(Priority.values());</span>
+<span class="nc" id="L196">        priorityCombo.setSelectedItem(task.getPriority());</span>
+<span class="nc" id="L197">        dialog.add(priorityCombo, gbc);</span>
+
+<span class="nc" id="L199">        JPanel btnPanel = new JPanel();</span>
+<span class="nc" id="L200">        JButton saveBtn = new JButton(&quot;Guardar&quot;);</span>
+<span class="nc" id="L201">        JButton cancelBtn = new JButton(&quot;Cancelar&quot;);</span>
+
+<span class="nc" id="L203">        saveBtn.addActionListener(e -&gt; {</span>
+<span class="nc" id="L204">            String title = titleField.getText().trim();</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">            if (!title.isEmpty()) {</span>
+<span class="nc" id="L206">                taskService.updateTask(</span>
+                    id,
+                    title,
+<span class="nc" id="L209">                    descField.getText().trim(),</span>
+<span class="nc" id="L210">                    (Priority) priorityCombo.getSelectedItem()</span>
+                );
+<span class="nc" id="L212">                refreshTaskList();</span>
+<span class="nc" id="L213">                dialog.dispose();</span>
+            } else {
+<span class="nc" id="L215">                JOptionPane.showMessageDialog(dialog, &quot;El título es obligatorio&quot;);</span>
+            }
+<span class="nc" id="L217">        });</span>
+
+<span class="nc" id="L219">        cancelBtn.addActionListener(e -&gt; dialog.dispose());</span>
+
+<span class="nc" id="L221">        btnPanel.add(saveBtn);</span>
+<span class="nc" id="L222">        btnPanel.add(cancelBtn);</span>
+
+<span class="nc" id="L224">        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;</span>
+<span class="nc" id="L225">        dialog.add(btnPanel, gbc);</span>
+
+<span class="nc" id="L227">        dialog.pack();</span>
+<span class="nc" id="L228">        dialog.setLocationRelativeTo(this);</span>
+<span class="nc" id="L229">        dialog.setVisible(true);</span>
+<span class="nc" id="L230">    }</span>
+
+    private void deleteSelectedTask() {
+<span class="nc" id="L233">        int row = taskTable.getSelectedRow();</span>
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        if (row == -1) {</span>
+<span class="nc" id="L235">            JOptionPane.showMessageDialog(this, &quot;Seleccione una tarea para eliminar&quot;);</span>
+<span class="nc" id="L236">            return;</span>
+        }
+
+<span class="nc" id="L239">        int confirm = JOptionPane.showConfirmDialog(</span>
+            this,
+            &quot;¿Está seguro de eliminar esta tarea?&quot;,
+            &quot;Confirmar eliminación&quot;,
+            JOptionPane.YES_NO_OPTION
+        );
+
+<span class="nc bnc" id="L246" title="All 2 branches missed.">        if (confirm == JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L247">            int id = (int) tableModel.getValueAt(row, 0);</span>
+<span class="nc" id="L248">            taskService.deleteTask(id);</span>
+<span class="nc" id="L249">            refreshTaskList();</span>
+        }
+<span class="nc" id="L251">    }</span>
+
+    private void completeSelectedTask() {
+<span class="nc" id="L254">        int row = taskTable.getSelectedRow();</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">        if (row == -1) {</span>
+<span class="nc" id="L256">            JOptionPane.showMessageDialog(this, &quot;Seleccione una tarea&quot;);</span>
+<span class="nc" id="L257">            return;</span>
+        }
+
+<span class="nc" id="L260">        int id = (int) tableModel.getValueAt(row, 0);</span>
+<span class="nc" id="L261">        toggleTaskCompletion(id);</span>
+<span class="nc" id="L262">    }</span>
+
+    private void toggleTaskCompletion(int id) {
+<span class="nc" id="L265">        Task task = taskService.getTaskById(id).orElse(null);</span>
+<span class="nc bnc" id="L266" title="All 2 branches missed.">        if (task != null) {</span>
+<span class="nc bnc" id="L267" title="All 2 branches missed.">            if (task.isCompleted()) {</span>
+<span class="nc" id="L268">                task.markAsPending();</span>
+            } else {
+<span class="nc" id="L270">                task.markAsCompleted();</span>
+            }
+<span class="nc" id="L272">            refreshTaskList();</span>
+        }
+<span class="nc" id="L274">    }</span>
+
+    private void refreshTaskList() {
+<span class="nc" id="L277">        tableModel.setRowCount(0);</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        for (Task task : taskService.getAllTasks()) {</span>
+<span class="nc" id="L279">            tableModel.addRow(new Object[] {</span>
+<span class="nc" id="L280">                task.getId(),</span>
+<span class="nc" id="L281">                task.getTitle(),</span>
+<span class="nc" id="L282">                task.getDescription(),</span>
+<span class="nc" id="L283">                task.getPriority().getDisplayName(),</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">                task.isCompleted() ? &quot;✓ Completada&quot; : &quot;Pendiente&quot;</span>
+            });
+<span class="nc" id="L286">        }</span>
+<span class="nc" id="L287">        updateStatistics();</span>
+<span class="nc" id="L288">    }</span>
+
+    private void updateStatistics() {
+<span class="nc" id="L291">        int total = taskService.getTotalTasks();</span>
+<span class="nc" id="L292">        int completed = taskService.getCompletedTasksCount();</span>
+<span class="nc" id="L293">        double progress = taskService.getProgressPercentage();</span>
+        
+<span class="nc" id="L295">        statsLabel.setText(String.format(</span>
+            &quot;Total: %d tareas | Completadas: %d | Pendientes: %d | Progreso: %.1f%%&quot;,
+<span class="nc" id="L297">            total, completed, total - completed, progress</span>
+        ));
+<span class="nc" id="L299">    }</span>
+
+    public static void main(String[] args) {
+<span class="nc" id="L302">        SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L303">            TaskManagerUI ui = new TaskManagerUI();</span>
+<span class="nc" id="L304">            ui.setVisible(true);</span>
+<span class="nc" id="L305">        });</span>
+<span class="nc" id="L306">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
